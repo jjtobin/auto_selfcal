@@ -18,7 +18,7 @@ def run_selfcal(selfcal_library, selfcal_plan, target, band, n_ants, \
         gaincal_minsnr=2.0, gaincal_unflag_minsnr=5.0, minsnr_to_proceed=3.0, delta_beam_thresh=0.05, do_amp_selfcal=True, inf_EB_gaincal_combine='scan', inf_EB_gaintype='G', \
         unflag_only_lbants=False, unflag_only_lbants_onlyap=False, calonly_max_flagged=0.0, second_iter_solmode="", unflag_fb_to_prev_solint=False, \
         rerank_refants=False, mode="selfcal", calibrators="", calculate_inf_EB_fb_anyways=False, preapply_targets_own_inf_EB=False, \
-        gaincalibrator_dict={}, allow_gain_interpolation=False, guess_scan_combine=False, aca_use_nfmask=False,debug=False,spectral_solution_fraction=0.3):
+        gaincalibrator_dict={}, allow_gain_interpolation=False, guess_scan_combine=False, aca_use_nfmask=False,debug=False,spectral_solution_fraction=0.3,use_wproject=True):
 
    # If we are running this on a mosaic, we want to rerank reference antennas and have a higher gaincal_minsnr by default.
    print(selfcal_plan)
@@ -202,7 +202,7 @@ def run_selfcal(selfcal_library, selfcal_plan, target, band, n_ants, \
                          band,nsigma=selfcal_library['nsigma'][iteration], scales=[0],
                          threshold=str(selfcal_library[vislist[0]][solint]['clean_threshold'])+'Jy',
                          savemodel='none',parallel=parallel,
-                         field=target, nfrms_multiplier=selfcal_library[vislist[0]][solint]['nfrms_multiplier'], resume=resume)
+                         field=target, nfrms_multiplier=selfcal_library[vislist[0]][solint]['nfrms_multiplier'], resume=resume,use_wproject=use_wproject)
 
              # Check that a mask was actually created, because if not the model will be empty and gaincal will do bad things and the 
              # code will break.
@@ -241,7 +241,7 @@ def run_selfcal(selfcal_library, selfcal_plan, target, band, n_ants, \
                             band,nsigma=selfcal_library['nsigma'][iteration], scales=[0],
                             threshold=str(selfcal_library[vislist[0]][solint]['clean_threshold'])+'Jy',
                             savemodel='modelcolumn',parallel=parallel,
-                            field=target, nfrms_multiplier=selfcal_library[vislist[0]][solint]['nfrms_multiplier'], savemodel_only=True)
+                            field=target, nfrms_multiplier=selfcal_library[vislist[0]][solint]['nfrms_multiplier'], savemodel_only=True,use_wproject=use_wproject)
 
             # Fields that don't have any mask in the primary beam should be removed from consideration, as their models are likely bad.
             if selfcal_library['obstype'] == 'mosaic':
@@ -333,7 +333,7 @@ def run_selfcal(selfcal_library, selfcal_plan, target, band, n_ants, \
                   band,nsigma=selfcal_library['nsigma'][iteration], scales=[0],
                   threshold=str(selfcal_library[vislist[0]][solint]['clean_threshold'])+'Jy',
                   savemodel='none',parallel=parallel,
-                  field=target, nfrms_multiplier=selfcal_library[vislist[0]][solint]['nfrms_multiplier'])
+                  field=target, nfrms_multiplier=selfcal_library[vislist[0]][solint]['nfrms_multiplier'],use_wproject=use_wproject  )
  
 
 
@@ -452,7 +452,7 @@ def run_selfcal(selfcal_library, selfcal_plan, target, band, n_ants, \
                       threshold=str(selfcal_library[vislist[0]][solint]['clean_threshold'])+'Jy',
                       savemodel='none',parallel=parallel,
                       field=target, nfrms_multiplier=selfcal_library[vislist[0]][solint]['nfrms_multiplier'], 
-                      image_mosaic_fields_separately=False)
+                      image_mosaic_fields_separately=False,use_wproject=use_wproject)
 
              ##
              ## Do the assessment of the post- (and pre-) selfcal images.

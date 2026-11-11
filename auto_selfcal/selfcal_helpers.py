@@ -6,6 +6,7 @@ import math
 import os
 import scipy.cluster.hierarchy as hc
 import copy
+import pickle
 
 import casatools
 from casaplotms import plotms
@@ -150,7 +151,7 @@ def tclean_wrapper(selfcal_library, imagename, band, scales=[0], smallscalebias 
                    parallel=False,cyclefactor=3,threshold='0.0Jy',phasecenter='',\
                    startmodel='',pblimit=0.1,pbmask=0.1,field='',datacolumn='',nfrms_multiplier=1.0, \
                    savemodel_only=False, resume=False, spw='all', image_mosaic_fields_separately=True, \
-                   store_threshold='', vis_to_image=None):
+                   store_threshold='', vis_to_image=None, use_wproject=True):
     """
     Wrapper for tclean with keywords set to values desired for the Large Program imaging
     See the CASA 6.1.1 documentation for tclean to get the definitions of all the parameters
@@ -286,16 +287,18 @@ def tclean_wrapper(selfcal_library, imagename, band, scales=[0], smallscalebias 
     if selfcal_library['am_dogrowprune'] != None:
         dogrowprune = selfcal_library['am_dogrowprune']
     wprojplanes=1
-    if band=='EVLA_L' or band =='EVLA_S':
+
+    if (band=='EVLA_L' or band =='EVLA_S') and use_wproject == True:
        gridder='wproject'
        wplanes=384 # normalized to S-band A-config
        #scale by 75th percentile uv distance divided by A-config value
        wplanes=wplanes * selfcal_library['75thpct_uv']/20000.0
        if band=='EVLA_L':
           wplanes=wplanes*2.0 # compensate for 1.5 GHz being 2x longer than 3 GHz
-
-
        wprojplanes=int(wplanes)
+    if (band=='EVLA_L' or band =='EVLA_S') and use_wproject == False:
+       gridder='standard'
+       print('WARNING W-PROJECT IS TURNED OFF; WILL USE gridder="standard" IGNORING W-TERM')
     if (band=='EVLA_L' or band =='EVLA_S') and selfcal_library['obstype']=='mosaic':
        print('WARNING DETECTED VLA L- OR S-BAND MOSAIC; WILL USE gridder="mosaic" IGNORING W-TERM')
     if selfcal_library['obstype']=='mosaic':
@@ -303,6 +306,8 @@ def tclean_wrapper(selfcal_library, imagename, band, scales=[0], smallscalebias 
     else:
        if gridder !='wproject':
           gridder='standard' 
+
+
     import pprint
 
     if spw == 'all':
@@ -364,10 +369,11 @@ def tclean_wrapper(selfcal_library, imagename, band, scales=[0], smallscalebias 
     if gridder=='mosaic' and startmodel!='':
        parallel=False
     if not savemodel_only:
-        if not resume:
+         if not resume:
             for ext in ['.image*', '.mask', '.model*', '.pb*', '.psf*', '.residual*', '.sumwt*','.gridwt*']:
-                os.system('rm -rf '+ imagename + ext)
-        tclean_return = tclean(vis=vlist, 
+               os.system('rm -rf '+ imagename + ext)
+
+         tclean_return = tclean(vis=vlist, 
                imagename = imagename, 
                field=field_str,
                specmode = 'mfs', 
@@ -409,14 +415,13 @@ def tclean_wrapper(selfcal_library, imagename, band, scales=[0], smallscalebias 
                phasecenter=phasecenter,
                startmodel=startmodel,
                datacolumn=datacolumn,spw=spws_per_vis,wprojplanes=wprojplanes, verbose=True)
-
-        if store_threshold != '':
+         if store_threshold != '':
             if telescope == "ALMA" or telescope == "ACA":
                 selfcal_library["clean_threshold_"+store_threshold] = float(threshold[0:-2])
             elif "VLA" in telescope and tclean_return['iterdone'] > 0:
                 selfcal_library["clean_threshold_"+store_threshold] = tclean_return['summaryminor'][0][0][0]['peakRes'][-1]
 
-        if image_mosaic_fields_separately and selfcal_library['obstype'] == 'mosaic':
+         if image_mosaic_fields_separately and selfcal_library['obstype'] == 'mosaic':
             for field_id in selfcal_library['sub-fields-phasecenters']:
                 if 'VLA' in telescope:
                    fov=45.0e9/selfcal_library['meanfreq']*60.0*1.5*0.5
@@ -5052,7 +5057,3 @@ def is_iterable(obj):
         return True
     except TypeError:
         return False
-
-
-
-
