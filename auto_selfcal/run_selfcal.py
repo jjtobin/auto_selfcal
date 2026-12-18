@@ -744,7 +744,7 @@ def run_selfcal(selfcal_library, selfcal_plan, target, band, n_ants, \
              print('****************Selfcal failed for some sub-fields:*************')
              for fid in selfcal_library['sub-fields']:
                  if fid in selfcal_library['sub-fields-to-selfcal']:
-                     if selfcal_library[fid][selfcal_library[fid]['vislist'][0]][solint]['Pass'] == False:
+                     if selfcal_library[fid][selfcal_library[fid]['vislist-to-gaincal'][0]][solint]['Pass'] == False:
                          print('FIELD: '+str(fid)+', REASON: '+mosaic_reason[fid])
                  else:
                      print('FIELD: '+str(fid)+', REASON: Failed earlier solint')
