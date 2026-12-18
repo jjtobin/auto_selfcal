@@ -58,7 +58,7 @@ def applycal_to_orig_MSes(selfcal_library='selfcal_library.pickle', write_only=T
     for target in selfcal_library:
         for band in selfcal_library[target]:
             for vis in vislist:
-                vislist_orig += selfcal_library[target][band]['original_vislist_map'][vis]
+                vislist_orig += [selfcal_library[target][band]['original_vislist_map'][vis]]
 
     vislist_orig = np.unique(vislist_orig)
 
@@ -70,7 +70,7 @@ def applycal_to_orig_MSes(selfcal_library='selfcal_library.pickle', write_only=T
                 tb.removecols('CORRECTED_DATA')
             tb.close()
     
-    for vis in vislist:
+    for vis in vislist_orig:
         applyCalOut.writelines('tb.open("'+vis+'",nomodify=False)\n')
         applyCalOut.writelines('if "CORRECTED_DATA" in tb.colnames():\n')
         applyCalOut.writelines('    tb.removecols("CORRECTED_DATA")\n')
